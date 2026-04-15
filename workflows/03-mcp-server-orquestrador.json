@@ -1,0 +1,672 @@
+{
+  "name": "MCP SERVER",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "mcp-server-public"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "24241675-c5a1-452a-8cb4-1780ddf1b95b",
+      "name": "MCP Server Trigger",
+      "webhookId": "WEBHOOK_ID_REMOVIDO"
+    },
+    {
+      "parameters": {
+        "description": "# Buscar profissionais\n- Lista dados dos profissionais como nome, id, agenda_id",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7IF63wvaJHpq17s",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7IF63wvaJHpq17s",
+          "cachedResultName": "TOOLS MCP"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "consultar profissionais",
+            "conversa_id": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer para não inventar dados\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11 (ajuste se precisar de outro)\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       // Mantém os 4 primeiros (5511) e pega do 5º em diante (pula o nono dígito)\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profissional_id",
+              "displayName": "profissional_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        272
+      ],
+      "id": "3c44fc0d-636a-4acd-84cb-b5ba76d08ce7",
+      "name": "buscar_profissionais"
+    },
+    {
+      "parameters": {
+        "description": "# Consultar disponibilidade do profissional selecionado",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7IF63wvaJHpq17s",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7IF63wvaJHpq17s",
+          "cachedResultName": "TOOLS MCP"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "consultar disponibilidade",
+            "profissional_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('profissional_id', `id do profissional `, 'string') }}",
+            "data_inicio": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_inicio', ``, 'string') }}",
+            "data_fim": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_fim', ``, 'string') }}",
+            "conversa_id": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer para não inventar dados\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11 (ajuste se precisar de outro)\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       // Mantém os 4 primeiros (5511) e pega do 5º em diante (pula o nono dígito)\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profissional_id",
+              "displayName": "profissional_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        272
+      ],
+      "id": "f73667f8-9231-4aac-81e0-bde514dfaa85",
+      "name": "consultar_disponibilidade"
+    },
+    {
+      "parameters": {
+        "description": "# Agenda, tool para agendar horário ",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7IF63wvaJHpq17s",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7IF63wvaJHpq17s",
+          "cachedResultName": "TOOLS MCP"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "agendar",
+            "profissional_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('profissional_id', `id do profissional selecionado`, 'string') }}",
+            "data_inicio": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_inicio', ``, 'string') }}",
+            "data_fim": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_fim', ``, 'string') }}",
+            "titulo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('titulo', `# titulo da consulta`, 'string') }}",
+            "descrição": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('descri__o', `# descrição detalhada da consulta`, 'string') }}",
+            "agenda_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('agenda_id', `id da agenda do profissional`, 'string') }}",
+            "conversa_id": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer para não inventar dados\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11 (ajuste se precisar de outro)\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       // Mantém os 4 primeiros (5511) e pega do 5º em diante (pula o nono dígito)\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profissional_id",
+              "displayName": "profissional_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "descrição",
+              "displayName": "descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "agenda_id",
+              "displayName": "agenda_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        288
+      ],
+      "id": "f94a0c91-a4eb-4df6-84b2-cd363f584be2",
+      "name": "agendar"
+    },
+    {
+      "parameters": {
+        "tableId": "clientes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "conversa_id",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', `id da conversa do usuário`, 'string') }}"
+            },
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', `nome completo do usuário`, 'string') }}"
+            },
+            {
+              "fieldId": "whatsapp",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', `whatsapp do usuário`, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        432,
+        16
+      ],
+      "id": "83513cb9-9e33-48f8-b69e-fabf03782b4c",
+      "name": "criar_cliente",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "clientes",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "conversa_id",
+              "condition": "eq",
+              "keyValue": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', `nome completo do usuário`, 'string') }}"
+            },
+            {
+              "fieldId": "whatsapp",
+              "fieldValue": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        352,
+        288
+      ],
+      "id": "699371b0-113f-41bc-994e-f7643d2c0641",
+      "name": "atualizar_cliente",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "# Buscar horários agendados do cliente",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7IF63wvaJHpq17s",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7IF63wvaJHpq17s",
+          "cachedResultName": "TOOLS MCP"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "buscar horarios",
+            "conversa_id": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer para não inventar dados\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11 (ajuste se precisar de outro)\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       // Mantém os 4 primeiros (5511) e pega do 5º em diante (pula o nono dígito)\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profissional_id",
+              "displayName": "profissional_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "descrição",
+              "displayName": "descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "agenda_id",
+              "displayName": "agenda_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        288
+      ],
+      "id": "066f74d4-91b8-4ff3-9eac-c269c53eac41",
+      "name": "buscar_horarios"
+    },
+    {
+      "parameters": {
+        "description": "# Cancelar eventos agendados",
+        "workflowId": {
+          "__rl": true,
+          "value": "u7IF63wvaJHpq17s",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u7IF63wvaJHpq17s",
+          "cachedResultName": "TOOLS MCP"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "cancelar",
+            "agenda_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('agenda_id', `id da agenda`, 'string') }}",
+            "evento_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('evento_id', `id do evento (evento_id)`, 'string') }}",
+            "conversa_id": "={{\n  (() => {\n    // 1. Pega valor de conversa_id OU whatsapp OU vazio\n    let val = $fromAI('conversa_id') || $fromAI('whatsapp') || '';\n    let num = val.toString().replace(/\\D/g, ''); // Limpa tudo que não é número\n\n    // 2. SEGURANÇA: Se for muito curto (ex: vazio ou lixo), retorna sem mexer para não inventar dados\n    if (num.length < 8) return num;\n\n    // 3. Remove zero da frente (ex: 037 -> 37)\n    if (num.startsWith('0')) num = num.substring(1);\n\n    // 4. Se for curto (8 ou 9 digitos), adiciona o DDD 11 (ajuste se precisar de outro)\n    if (num.length >= 8 && num.length <= 9) num = '11' + num;\n\n    // 5. Se não tiver 55, adiciona\n    if (!num.startsWith('55')) num = '55' + num;\n\n    // 6. TRATAMENTO DO NONO DÍGITO\n    // Se ficou com 13 dígitos (55 + 37 + 9 + 8 numeros), remove o 9 extra\n    if (num.length === 13) {\n       // Mantém os 4 primeiros (5511) e pega do 5º em diante (pula o nono dígito)\n       num = num.substring(0, 4) + num.substring(5);\n    }\n\n    return num;\n  })()\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "profissional_id",
+              "displayName": "profissional_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "descrição",
+              "displayName": "descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "agenda_id",
+              "displayName": "agenda_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "evento_id",
+              "displayName": "evento_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        288
+      ],
+      "id": "b9cbef31-af5a-4b4f-8e68-8c3251e13176",
+      "name": "cancelar_evento"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "buscar_profissionais": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_disponibilidade": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_cliente": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "atualizar_cliente": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_horarios": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_evento": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "05dfb848-9d67-4c37-aa80-2084ddac8fff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5410ebeb1374b3f7913379cdafe044f2beaf12492546d6f7f95a912a904227a0"
+  },
+  "id": "i5Fk2DDTCZF1LGoF",
+  "tags": []
+}
+

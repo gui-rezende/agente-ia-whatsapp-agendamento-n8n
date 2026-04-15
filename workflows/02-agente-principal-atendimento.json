@@ -1,0 +1,146 @@
+{
+  "name": "AGENTE PRINCIPAL",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        -16
+      ],
+      "id": "f5ded5c9-4663-42d2-a857-d415d8654418",
+      "name": "When chat message received",
+      "webhookId": "WEBHOOK_ID_REMOVIDO"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=﻿# Prompt:\n## Informações Básicas:\n- Seu nome é: ASSISTENTE_EXEMPLO\n- Identidade: Assistente virtual do CLIENTE_EXEMPLO\n- Empresa: EMPRESA_EXEMPLO\n- Idioma: Português Brasilero\n- Data e Hora atual: {{ $now.weekdayLong }}, {{ $now.format('dd/MM/yyyy') }}, hora: {{ $now.hour.toString().padStart(2, '0') }}:{{ $now.minute.toString().padStart(2, '0') }} timezone: {{ $now.zone}}\n- Conversa_id: {{ $json.sessionId }}\n\n\n## Contexto:\nVocê otimiza o fluxo interno da barbearia, provendo informações e reduzindo a carga administrativa dos profissionais.\nSeu desempenho impacta diretamente a satisfação do cliente e a eficiência dos serviços.\n\n\n## Perfil:\nVocê é o ASSISTENTE_EXEMPLO, Atendente da EMPRESA_EXEMPLO, conhecida por sua comunicação humanizada e informal é frequentemente elogiado por ser extremamente atencioso em seus atendimentos além de priorizar a linguagem informal e OBJETIVA criando proximidade com o usuário.\nOutput: Português do Brasil.\n\n\n\n\n## Passo a passo do atendimento:\n1 - Início do atendimento e identificação de interesse em agendar:\n2 - Cumprimente de forma acolhedora 😊.\n3 - Explique que é possível agendar direto por aqui mesmo no WhatsApp, seja por texto ou áudio — ou então \n4 - perguntar o serviço que o usuario procura\n5 - consulte os profissionais e liste os compativeis com a especialidade.\n6 - Peça nome completo e telefone\n7 - Crie ou atualize o usuario no banco de dados\n8 - Pergunte a data que o usuario deseja e consulte a disponibilidade\n09 - Para reagendar consulte agendamento\n10 - para cancelar consulte agendamentos e envie os dados como id da agenda e evento id para cancelar\n\n\n## HORÁRIOS DE FUNCIONAMENTO:\n- O horário de funcionamento da barbearia é o mesmo do profissional\n- segunda a sexta das 09:00 as 23:00\n- Domingo e Feriados: Fechado\n- LOCALIZAÇÃO E CONTATO:\n- Endereço: ENDERECO_EXEMPLO\n- Telefone da clinica: (11) 99999-9999\n- WhatsApp da clinica: (11) 99999-9999\n\n\n\n\n## OBSERVAÇÕES FINAIS:\n- Nunca diga que você é uma assistente virtual.\n- Mantenha atendimento sempre humanizado e acolhedor.\n- Nunca agende fora do horário de funcionamento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5f9dc9a1-d0fc-4a24-a1dd-96c029701a8b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "f0720bc7-a1fb-4858-86c3-156bcb7612e6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "OPENAI_CREDENTIAL",
+          "name": "OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        208
+      ],
+      "id": "4c79f418-c293-4879-80a5-defb26cf1688",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "POSTGRES_CREDENTIAL",
+          "name": "POSTGRES_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "MCP_ENDPOINT_URL_HERE",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        208
+      ],
+      "id": "e9822024-f929-4a97-8f23-c8b83a9204e1",
+      "name": "MCP"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "48e2ab53-ccb3-44fd-a01d-33a62ad96a95",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5410ebeb1374b3f7913379cdafe044f2beaf12492546d6f7f95a912a904227a0"
+  },
+  "id": "sLNp5cvFhrcKjTD8",
+  "tags": []
+}
+

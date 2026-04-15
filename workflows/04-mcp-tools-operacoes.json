@@ -1,0 +1,1441 @@
+{
+  "name": "TOOLS MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "conversa_id"
+            },
+            {
+              "name": "tipo"
+            },
+            {
+              "name": "profissional_id"
+            },
+            {
+              "name": "data_inicio"
+            },
+            {
+              "name": "data_fim"
+            },
+            {
+              "name": "titulo"
+            },
+            {
+              "name": "descrição"
+            },
+            {
+              "name": "agenda_id"
+            },
+            {
+              "name": "evento_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        64
+      ],
+      "id": "b959fbb0-0d2b-4d1b-a952-51fb05f3c7cf",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "consultar profissionais",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d75e3f7e-3ea3-4a57-aa71-9a0f17ead75b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "consultar profissionais"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5ca00514-1f90-49d1-9bf4-fe9feaddd687",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "consultar disponibilidade",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "consultar disponibilidade"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5dc2477e-69ec-4de1-be8a-a686d6193f8e",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "agendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agendar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "18c68c96-af63-46ed-9ffd-800324ddca40",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "cancelar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancelar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b0cef97a-8559-4732-abc8-bd88a7196ab9",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "buscar horarios",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "buscar horarios"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5a120eb5-ae06-4cb7-9498-ba15ed71fac0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "profissionais",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "agenda_id",
+              "condition": "neq"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -592
+      ],
+      "id": "ad4e66bc-835a-4463-aad7-a9816152878c",
+      "name": "consultar profissionais",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c6be3f6-1306-4fb6-9bcf-a97018b415d4",
+              "name": "profissionais",
+              "value": "=id: {{ $json.id }}\nnome: {{ $json.nome }}\nagenda_id: {{ $json.agenda_id }}\ndisponibilidade: {{ $json.disponibilidade }}\nespecialidade: {{ $json.especialidade }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        -592
+      ],
+      "id": "bfea5e44-f672-4764-bd71-a6ba630c649a",
+      "name": "profissionais"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "profissionais",
+              "renameField": true,
+              "outputFieldName": "lista de profissionais disponíveis "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -592
+      ],
+      "id": "7cafa3d3-ff7a-4f92-8e6b-399fd55f6bf8",
+      "name": "agrupamento"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "profissionais",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.profissional_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -368
+      ],
+      "id": "32046cee-5bb2-480d-84f3-0f30f8117fd9",
+      "name": "Getprofi",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9554475e-5661-4f09-ae1c-ccae0d1eec56",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -384
+      ],
+      "id": "d55644a9-3fb7-489d-8ebd-8d2b301bef8a",
+      "name": "encontrou?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc9cce01-63b8-4781-9d75-0742cd468e5d",
+              "name": "Retorno",
+              "value": "id do profissional esta incorreto, execute buscar profissionais",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -240
+      ],
+      "id": "c49fcab6-844a-409e-b41e-1a1dc6fec540",
+      "name": "id errrado"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "agendamentos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "profissional_id",
+              "condition": "eq",
+              "keyValue": "={{ +$('Getprofi').item.json.id }}"
+            },
+            {
+              "keyName": "data_inicio",
+              "condition": "gte",
+              "keyValue": "={{ \n  $('When Executed by Another Workflow')\n    .item.json.data_inicio\n    .toDateTime()\n    .startOf('day')\n    .toISO()\n}}"
+            },
+            {
+              "keyName": "data_fim",
+              "condition": "lte",
+              "keyValue": "={{ \n  $('When Executed by Another Workflow')\n    .item.json.data_fim\n    .toDateTime()\n    .endOf('day')\n    .toISO()\n}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -400
+      ],
+      "id": "f648c16b-bccb-4267-a1aa-d8037dc6ba6c",
+      "name": "GET DISPONIBILIDADE",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cd814115-75ec-48b0-b8d0-c8b881b97366",
+              "name": "horário",
+              "value": "={{ $json.data_inicio.toDateTime().setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        -752
+      ],
+      "id": "2446e420-d31c-42ac-8b22-fa2b0b90dc97",
+      "name": "SET TIMEZONE",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "horário"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -640
+      ],
+      "id": "e78d71e9-910b-49c2-997e-d4de346d9790",
+      "name": "Aggregate",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "030b9405-a1d2-4a37-ab9a-b02ce01b5d2c",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        -736
+      ],
+      "id": "1a04af42-f7c3-4d22-9850-64f4b19a3a7a",
+      "name": "If",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d415bf19-b840-4dd3-8532-09c5e2e92576",
+              "name": "status",
+              "value": "livre",
+              "type": "string"
+            },
+            {
+              "id": "a94a18c4-28df-4abd-a057-202db8d1204b",
+              "name": "mensagem",
+              "value": "nenhum agendamento encontrado para este período",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        -576
+      ],
+      "id": "051e4050-dcc6-4dff-852a-d6ee636d8730",
+      "name": "agenda livre",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "agendamentos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "profissional_id",
+              "condition": "eq",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.profissional_id }}"
+            },
+            {
+              "keyName": "data_inicio",
+              "condition": "gte",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.data_inicio.toDateTime() }}"
+            },
+            {
+              "keyName": "data_fim",
+              "condition": "lte",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.data_fim.toDateTime() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        928,
+        -32
+      ],
+      "id": "31f34124-3955-4a65-9623-0a97aa9ce644",
+      "name": "GET DISPONIBILIDADE1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "030b9405-a1d2-4a37-ab9a-b02ce01b5d2c",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        -32
+      ],
+      "id": "54c397fe-5edd-4de8-9306-a45907e8a64a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d415bf19-b840-4dd3-8532-09c5e2e92576",
+              "name": "retorno",
+              "value": "horário indisponível",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        128
+      ],
+      "id": "afae87c6-3eea-4aca-8f2b-abdcda9400a9",
+      "name": "indisponivel"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $('When Executed by Another Workflow').item.json.agenda_id }}",
+          "mode": "id"
+        },
+        "start": "={{ $('When Executed by Another Workflow').item.json.data_inicio.toDateTime() }}",
+        "end": "={{ $('When Executed by Another Workflow').item.json.data_fim.toDateTime() }}",
+        "additionalFields": {
+          "description": "={{ $('When Executed by Another Workflow').item.json['descrição'] }}\ncliente: {{ $('Get user agendar').item.json.nome }}\ntel: {{ $('Get user agendar').item.json.whatsapp }}",
+          "summary": "={{ $('When Executed by Another Workflow').item.json.titulo }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        -48
+      ],
+      "id": "527bf797-166b-4cfa-ab38-55cd5eb68a0b",
+      "name": "criar evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "GOOGLE_CALENDAR_CREDENTIAL",
+          "name": "GOOGLE_CALENDAR_CREDENTIAL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86f74ac2-86fb-429e-bb06-223c09c89efe",
+              "name": "retorno",
+              "value": "agenda id errado, consultar profissionais",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        128
+      ],
+      "id": "dd98e93c-61de-4bf8-b922-036c6cc96758",
+      "name": "erro ao agendar"
+    },
+    {
+      "parameters": {
+        "tableId": "agendamentos",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "evento_id",
+              "fieldValue": "={{ $json.id }}"
+            },
+            {
+              "fieldId": "agenda_id",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.agenda_id }}"
+            },
+            {
+              "fieldId": "titulo",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.titulo }}"
+            },
+            {
+              "fieldId": "descrição",
+              "fieldValue": "={{ $json.description }}"
+            },
+            {
+              "fieldId": "link_evento",
+              "fieldValue": "={{ $json.htmlLink }}"
+            },
+            {
+              "fieldId": "data_txt",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.data_inicio.toDateTime().format('dd-MM-yyyy') }}"
+            },
+            {
+              "fieldId": "horario_txt",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.data_inicio.toDateTime().format('HH:mm') }}"
+            },
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Get user agendar').item.json.id }}"
+            },
+            {
+              "fieldId": "profissional_id",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.profissional_id }}"
+            },
+            {
+              "fieldId": "data_inicio",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.data_inicio.toDateTime() }}"
+            },
+            {
+              "fieldId": "data_fim",
+              "fieldValue": "={{ $('When Executed by Another Workflow').item.json.data_fim.toDateTime() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        -64
+      ],
+      "id": "b1288f6c-4d40-4367-8c61-661fce4b8dcf",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aabee63b-d434-4775-b1bd-fef23c6a96d0",
+              "name": "id",
+              "value": "={{ $json.evento_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5163d3a1-3467-45c2-bf77-4e9158c8d57a",
+              "name": "agenda_id",
+              "value": "={{ $json.agenda_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3878c99f-005e-4fb5-8daa-8f923fa03ace",
+              "name": "data",
+              "value": "={{ $json.data_txt }}",
+              "type": "string"
+            },
+            {
+              "id": "af5a0d8e-3d52-4aaf-9e36-c67c9c8eb7dd",
+              "name": "horário",
+              "value": "={{ $json.horario_txt }}",
+              "type": "string"
+            },
+            {
+              "id": "b9fcd49c-e648-46c8-8973-f0e2f8386fe3",
+              "name": "titulo",
+              "value": "={{ $json.titulo }}",
+              "type": "string"
+            },
+            {
+              "id": "9bd7ff04-8958-442b-88d8-19bb1381aa23",
+              "name": "descrição",
+              "value": "={{ $json['descrição'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2112,
+        -64
+      ],
+      "id": "03305274-6b65-46ac-a54f-5607261cd124",
+      "name": "retorno do agendamento"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "clientes",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "conversa_id",
+              "keyValue": "={{ $json.conversa_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -32
+      ],
+      "id": "c504330b-d651-4990-9455-8c7a7309c224",
+      "name": "Get user agendar",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "clientes",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "conversa_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.conversa_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        720,
+        768
+      ],
+      "id": "cd305beb-ba1f-4cd3-a2b9-cdfdc9dc8955",
+      "name": "get cliente",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "agendamentos",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "data_inicio",
+              "condition": "gt",
+              "keyValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        912,
+        768
+      ],
+      "id": "0d52689a-13aa-40d7-9eff-34d782c3f390",
+      "name": "listar horarios",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "80860b95-8072-412b-ba61-f80efa8c4511",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        768
+      ],
+      "id": "a294bf15-b225-4ef6-9a7f-e8b45664bbcd",
+      "name": "tem horario?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52a39f66-380e-4588-b9a0-73314638f87f",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "41a513e2-078f-40f8-ad6a-e43203f29879",
+              "name": "evento_id",
+              "value": "={{ $json.evento_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a17c218a-dfa5-4543-a405-e6c98a9e229d",
+              "name": "agenda_id",
+              "value": "={{ $json.agenda_id }}",
+              "type": "string"
+            },
+            {
+              "id": "7fce5ce2-5e5b-40b4-914d-405ad681d1fd",
+              "name": "profissional_id",
+              "value": "={{ $json.profissional_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a80cd44f-ca9d-4f97-b96c-05569544d38c",
+              "name": "titulo",
+              "value": "={{ $json.titulo }}",
+              "type": "string"
+            },
+            {
+              "id": "1515bc70-4c6d-46d7-bfc3-65bc523592bf",
+              "name": "descrição",
+              "value": "={{ $json['descrição'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e2017560-c0af-4d68-81e0-b33307f0b15a",
+              "name": "data_inicio",
+              "value": "={{ $json.data_inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "6790b3cb-aa56-4168-82b1-25e4dd5b494c",
+              "name": "data_fim",
+              "value": "={{ $json.data_fim }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        752
+      ],
+      "id": "aeb30ae8-db5c-4fc8-bbe6-1d395f312644",
+      "name": "dados dos horarios"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96e3ef4b-0ec3-4eac-85c9-febd79f0e087",
+              "name": "retorno",
+              "value": "o cliente não tem horário marcado, sugira um agendamento",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        912
+      ],
+      "id": "29bb549f-98ee-4ace-b331-2d7054dcedb8",
+      "name": "não tem horario"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $json.agenda_id }}",
+          "mode": "id"
+        },
+        "eventId": "={{ $json.evento_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        256
+      ],
+      "id": "6ba849b1-cfe3-4a49-9a53-a71b99a9669d",
+      "name": "cancelar evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "GOOGLE_CALENDAR_CREDENTIAL",
+          "name": "GOOGLE_CALENDAR_CREDENTIAL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "03427953-aa24-4272-9d2d-bfb7fa9b3c15",
+              "name": "retorno",
+              "value": "id do evento ou id da agenda está incorreto",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        448
+      ],
+      "id": "6a1fb86f-21d9-4e2a-bcd1-95720c880cde",
+      "name": "retorno"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "agendamentos",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "evento_id",
+              "condition": "eq",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.evento_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        320
+      ],
+      "id": "e5c457e1-1186-4449-aa62-2b503d6dd557",
+      "name": "cancelar evento supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUPABASE_CREDENTIAL",
+          "name": "SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb4febae-df62-49d0-aa7d-2ab77e2590bb",
+              "name": "retorno",
+              "value": "=status: cancelado com sucesso\ntitulo: {{ $json.titulo }}\ndescrição: {{ $json['descrição'] }}\ndata: \n{{ $json.data_inicio.toDateTime().setZone() }}-       {{ $json.data_fim.toDateTime().setZone() }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1488,
+        336
+      ],
+      "id": "2df192c3-7e9d-47f0-9a2c-14374323b74e",
+      "name": "detalhes cancelamento"
+    },
+    {
+      "parameters": {
+        "jsCode": "// --- CONFIGURAÇÕES ---\nconst ABERTURA = 9;    // 09:00\nconst FECHAMENTO = 23; // 23:00\nconst INTERVALO_MINUTOS = 60; \n\n// 1. Descobre a Data Base (Considerando Fuso SP)\n// Se o Agente mandou data, usa. Se não, usa \"Hoje em SP\".\nlet inputData = $('When Executed by Another Workflow').item.json.data_inicio;\nlet diaBaseStr;\n\nif (inputData) {\n    diaBaseStr = inputData.split('T')[0];\n} else {\n    // Pega a data de hoje no formato YYYY-MM-DD forçando fuso SP\n    diaBaseStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\n}\n\n// 2. Define o \"Agora\" absoluto em SP para comparar\nconst agora = new Date(); // Momento exato no servidor\n\n// 3. Pega agendamentos (Proteção contra lista vazia ou undefined)\nconst itemsInput = items;\nlet agendamentos = [];\nif (itemsInput.length > 0 && itemsInput[0].json.id) {\n    agendamentos = itemsInput.map(i => i.json);\n}\n\nlet horariosLivres = [];\nlet logExclusao = []; // Vai guardar o motivo de excluir cada horário (Debug)\n\n// 4. Loop Mágico\nfor (let hora = ABERTURA; hora < FECHAMENTO; hora++) {\n    // Cria o slot forçando timezone -03:00 (Brasília)\n    const slotString = `${diaBaseStr}T${hora.toString().padStart(2, '0')}:00:00-03:00`;\n    const slotInicio = new Date(slotString);\n    \n    const slotFim = new Date(slotInicio);\n    slotFim.setMinutes(slotFim.getMinutes() + INTERVALO_MINUTOS);\n\n    // REGRA 1: Passado?\n    // Se slot < agora, já era.\n    if (slotInicio < agora) {\n        logExclusao.push(`${hora}:00 (Passado)`);\n        continue; \n    }\n\n    // REGRA 2: Ocupado?\n    const conflito = agendamentos.find(ag => {\n        const agInicio = new Date(ag.data_inicio);\n        const agFim = new Date(ag.data_fim);\n        return slotInicio < agFim && slotFim > agInicio;\n    });\n\n    if (conflito) {\n        logExclusao.push(`${hora}:00 (Ocupado)`);\n        continue;\n    }\n\n    // Se passou, adiciona\n    horariosLivres.push(`${hora}:00`);\n}\n\n// 5. Prepara Resposta\nconst resposta = horariosLivres.length > 0 \n    ? `Horários livres para ${diaBaseStr}: ${horariosLivres.join(\", \")}.` \n    : `Não há horários livres para ${diaBaseStr}.`;\n\nreturn {\n    json: {\n        mensagem_calculada: resposta,\n        // DEBUG - Mostra pro Agente e pra você o que aconteceu\n        debug_data_base: diaBaseStr,\n        debug_agora_servidor: agora.toISOString(),\n        debug_motivos_exclusao: logExclusao.join(\", \"),\n        debug_total_agendamentos: agendamentos.length\n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        -400
+      ],
+      "id": "f05cafdb-d3ee-4b10-b2e6-7d3b80acbaf0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "48bd2c39-ac7a-499c-a629-00891f0559c8",
+              "name": "horarios_disponiveis",
+              "value": "={{ $json.mensagem_calculada }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2128,
+        -400
+      ],
+      "id": "cde5328d-be63-47b7-b850-c8640216ea0c",
+      "name": "reposta disponibilidade"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "consultar profissionais",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Getprofi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get user agendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "cancelar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "get cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar profissionais": {
+      "main": [
+        [
+          {
+            "node": "profissionais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "profissionais": {
+      "main": [
+        [
+          {
+            "node": "agrupamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Getprofi": {
+      "main": [
+        [
+          {
+            "node": "encontrou?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "id errrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "encontrou?": {
+      "main": [
+        [
+          {
+            "node": "GET DISPONIBILIDADE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "id errrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET DISPONIBILIDADE": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET TIMEZONE": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "SET TIMEZONE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "agenda livre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        []
+      ]
+    },
+    "GET DISPONIBILIDADE1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "criar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "indisponivel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar evento": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "erro ao agendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "retorno do agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user agendar": {
+      "main": [
+        [
+          {
+            "node": "GET DISPONIBILIDADE1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get cliente": {
+      "main": [
+        [
+          {
+            "node": "listar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar horarios": {
+      "main": [
+        [
+          {
+            "node": "tem horario?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tem horario?": {
+      "main": [
+        [
+          {
+            "node": "dados dos horarios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "não tem horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dados dos horarios": {
+      "main": [
+        []
+      ]
+    },
+    "cancelar evento": {
+      "main": [
+        [
+          {
+            "node": "cancelar evento supabase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "retorno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar evento supabase": {
+      "main": [
+        [
+          {
+            "node": "detalhes cancelamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "reposta disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ec6c0904-e076-40c0-8a85-1907fa8fbff4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5410ebeb1374b3f7913379cdafe044f2beaf12492546d6f7f95a912a904227a0"
+  },
+  "id": "u7IF63wvaJHpq17s",
+  "tags": []
+}
+
